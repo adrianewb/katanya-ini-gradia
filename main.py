@@ -21,6 +21,7 @@ def main(page: ft.Page):
     page.theme_mode = ft.ThemeMode.LIGHT
     body_font = theme.setup_fonts(page)
     page.theme = ft.Theme(color_scheme_seed=BLUE, font_family=body_font)
+    page.fonts = FONTS
 
     # phone-sized window when running on desktop (ignored on Android)
     page.window.width = 390
