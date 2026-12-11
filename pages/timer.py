@@ -59,11 +59,11 @@ class TimerPage:
         # steppers
         self.session_value = txt(f"{self.session_min:02d}", size=40, weight=BLACK_W, heading=True)
         self.break_value = txt(f"{self.break_min:02d}", size=40, weight=BLACK_W, heading=True)
+        self.goal_value = txt(f"{self.daily_goal:02d}", size=40, weight=BLACK_W, heading=True)
 
         # sessions today
         self.session_text = txt("", size=14, weight=BOLD)
         self.pills = ft.Row(spacing=8, run_spacing=8, wrap=True)    # wraps when the goal is big
-
 
         self.view = ft.Container(
             expand=True,
@@ -120,16 +120,16 @@ class TimerPage:
         return (self.session_min if self.mode == "focus" else self.break_min) * 60
 
     def _update_sessions(self):
-            goal = self.daily_goal
-            shown = min(self.done_today + 1, goal)
-            if self.done_today >= goal:
-                self.session_text.value = f"Daily goal reached: {goal} of {goal} sessions"
-            else:
-                self.session_text.value = f"Session {shown} of {goal} today"
-            self.pills.controls = [
-                ft.Container(width=42, height=22, border=outline(1.5), border_radius=7,
-                             bgcolor=GREEN if i < self.done_today else WHITE)
-                for i in range(goal)]
+        goal = self.daily_goal
+        shown = min(self.done_today + 1, goal)
+        if self.done_today >= goal:
+            self.session_text.value = f"Daily goal reached: {goal} of {goal} sessions"
+        else:
+            self.session_text.value = f"Session {shown} of {goal} today"
+        self.pills.controls = [
+            ft.Container(width=42, height=22, border=outline(1.5), border_radius=7,
+                         bgcolor=GREEN if i < self.done_today else WHITE)
+            for i in range(goal)]
 
     def load(self):
         self.done_today = backend.get_focus_sessions_today()
@@ -167,7 +167,7 @@ class TimerPage:
         self.token += 1
         self.remaining = self._full_seconds()
         self._set_button("START")
-        self._show(self.remaining) 
+        self._show(self.remaining)
         self.page.update()
 
     def change_length(self, which, delta):
@@ -186,7 +186,7 @@ class TimerPage:
         self._show(self.remaining)
         self.page.update()
 
-def change_goal(self, delta):
+    def change_goal(self, delta):
         """Add or remove one session from the daily goal (saved, kept after closing the app)."""
         self.daily_goal = backend.set_timer_setting("daily_goal", self.daily_goal + delta)
         self.goal_value.value = f"{self.daily_goal:02d}"
