@@ -11,25 +11,26 @@ from components.schedule_card import schedule_row
 from components.task_card import task_row
 from components.widgets import show_snack
 
-TOP_H = 86
-PROGRESS_H = 118
+TOP_H = 104
+PROGRESS_H = 134
 ANIMATION_MS = 350
 SHADOW_GUTTER = 5  # room on the right so hard shadows are not clipped
 HEADER_FOOTER_SPACE = 230  # app header + navbar + padding
 
 
-def _block(content, height):
+def _block(content, height, bottom=0):
     """Container whose height and opacity animate, used to collapse parts of Home.
 
     Every block gets the same right gutter, so the progress card and both
-    folders always have exactly the same width.
+    folders always have exactly the same width. `bottom` is the vertical gap
+    below the block; it collapses together with the block.
     """
     curve = ft.AnimationCurve.EASE_IN_OUT
     return ft.Container(
         content=content,
         height=height,
         opacity=1,
-        padding=ft.padding.only(right=SHADOW_GUTTER),
+        padding=ft.padding.only(right=SHADOW_GUTTER, bottom=bottom),
         clip_behavior=ft.ClipBehavior.HARD_EDGE,
         animate=ft.Animation(ANIMATION_MS, curve),
         animate_opacity=ft.Animation(ANIMATION_MS, curve),
@@ -61,11 +62,12 @@ class HomePage:
 
     # ------------------------------------------------------------ build
     def _build_header(self):
-        self.greeting = txt("", size=22, weight=BOLD, heading=True)
+        self.greeting = txt("", size=20, weight=BOLD, heading=True)
         self.date_label = txt("", size=14, weight=W700)
         self.top_block = _block(
-            ft.Column([self.greeting, self.date_label], spacing=4),
+            ft.Column([self.greeting, self.date_label], spacing=6),
             TOP_H,
+            bottom=18,  # gap between the sentence and the progress card
         )
 
     def _build_progress(self):
@@ -100,6 +102,7 @@ class HomePage:
         self.progress_block = _block(
             ft.Container(content=card, padding=ft.padding.only(bottom=8)),
             PROGRESS_H,
+            bottom=16,  # gap between the progress card and the first folder
         )
 
     def _build_folders(self):
@@ -117,7 +120,8 @@ class HomePage:
             on_add=self.add_schedule,
             on_close=self.close_folder,
         )
-        self.task_block = _block(self.task_folder.view, FOLDER_BLOCK_H)
+        # gap between the two folders
+        self.task_block = _block(self.task_folder.view, FOLDER_BLOCK_H, bottom=12)
         self.schedule_block = _block(self.schedule_folder.view, FOLDER_BLOCK_H)
 
     # ------------------------------------------------------------ data

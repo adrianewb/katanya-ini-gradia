@@ -4,6 +4,7 @@ from datetime import date
 
 import flet as ft
 
+import fonts  # Lexend Exa (headings) + Space Grotesk (everything else); keep above theme import
 import backend
 from theme import *
 from components.forms import open_schedule_form

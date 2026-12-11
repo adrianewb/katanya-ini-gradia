@@ -13,6 +13,20 @@ DONUT_HEIGHT = 190
 BAR_CHART_HEIGHT = 200
 SECTION_SPACING = 14
 
+HEADING_FONT = "Lexend Exa"
+BODY_FONT = "Space Grotesk"
+
+FONTS = {
+    "Lexend Exa": "https://github.com/google/fonts/raw/main/ofl/lexendexa/LexendExa%5Bwght%5D.ttf",
+    "Space Grotesk": "https://github.com/google/fonts/raw/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf",
+}
+
+def txt(value="", size=14, weight=None, color=INK, heading=False, **kwargs):
+    return ft.Text(
+        value, size=size, weight=weight, color=color,
+        font_family=HEADING_FONT if heading else BODY_FONT,
+        **kwargs,
+    )
 
 def _card():
     """White card with the shared outline, radius and hard shadow."""
@@ -173,3 +187,4 @@ class GraphPage:
                 labels_size=24),
             horizontal_grid_lines=ft.ChartGridLines(color=GRAY, width=1, dash_pattern=[3, 3]),
             min_y=0, max_y=max_y, interactive=True, height=BAR_CHART_HEIGHT)
+
