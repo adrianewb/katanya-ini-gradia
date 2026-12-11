@@ -46,6 +46,10 @@ def init_db():
                 day TEXT NOT NULL,                -- YYYY-MM-DD
                 minutes INTEGER NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS settings (
+                key TEXT PRIMARY KEY,             -- e.g. session_minutes
+                value TEXT NOT NULL
+            );
             """
         )
         conn.commit()
