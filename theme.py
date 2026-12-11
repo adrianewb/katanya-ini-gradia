@@ -56,7 +56,7 @@ def txt(value, size=14, weight=W600, color=INK, heading=False, **kwargs):
     )
 
 
-def outline(width=2):
+def outline(width=2.0):
     return ft.border.all(width, BLACK)
 
 
