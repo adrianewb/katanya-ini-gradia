@@ -186,6 +186,13 @@ class TimerPage:
         self._show(self.remaining)
         self.page.update()
 
+def change_goal(self, delta):
+        """Add or remove one session from the daily goal (saved, kept after closing the app)."""
+        self.daily_goal = backend.set_timer_setting("daily_goal", self.daily_goal + delta)
+        self.goal_value.value = f"{self.daily_goal:02d}"
+        self._update_sessions()
+        self.page.update()
+
     # ------------------------------------------------------------ thread
     def _tick(self, token):
         last_shown = None
