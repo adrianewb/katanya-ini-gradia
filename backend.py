@@ -168,6 +168,22 @@ def get_focus_sessions_today():
     )
     return rows[0]["n"]
 
+def get_focus_summary():
+    """Everything the timer page shows about today: sessions done, goal, minutes."""
+    goal = get_timer_settings()["daily_goal"]
+    rows = database.query(
+        "SELECT COUNT(*) AS n, COALESCE(SUM(minutes), 0) AS total "
+        "FROM focus_sessions WHERE day=?",
+        (_iso(date.today()),),
+    )
+    done = rows[0]["n"]
+    return {
+        "sessions_today": done,
+        "daily_goal": goal,
+        "minutes_today": rows[0]["total"],
+        "goal_reached": done >= goal,
+    }
+
 
 
 # -------------------------------------------------------- timer settings
