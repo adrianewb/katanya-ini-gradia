@@ -167,7 +167,7 @@ class TimerPage:
         self.token += 1
         self.remaining = self._full_seconds()
         self._set_button("START")
-        self._show(self.remaining)
+        self._show(self.remaining) 
         self.page.update()
 
     def change_length(self, which, delta):
@@ -177,9 +177,11 @@ class TimerPage:
         if which == "session":
             self.session_min = min(120, max(5, self.session_min + delta))
             self.session_value.value = f"{self.session_min:02d}"
+            backend.set_timer_setting("session_minutes", self.session_min)
         else:
             self.break_min = min(30, max(1, self.break_min + delta))
             self.break_value.value = f"{self.break_min:02d}"
+            backend.set_timer_setting("break_minutes", self.break_min)
         self.remaining = self._full_seconds()
         self._show(self.remaining)
         self.page.update()
