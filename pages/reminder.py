@@ -1,6 +1,7 @@
 """Reminder: unfinished tasks, closest deadline first."""
 import flet as ft
 
+import fonts  # Lexend Exa (headings) + Space Grotesk (everything else); keep above theme import
 import backend
 from theme import *
 from components.modal import show_modal
@@ -70,7 +71,7 @@ class ReminderPage:
             width=BAR_WIDTH, bgcolor=_urgency_color(days),
             border=ft.border.only(right=ft.BorderSide(2, BLACK)))
         body = ft.Column(
-            [ft.Row([txt(task["title"], size=17, weight=BOLD, heading=True, expand=True, max_lines=1,
+            [ft.Row([txt(task["title"], size=16, weight=BOLD, heading=True, expand=True, max_lines=1,
                          overflow=ft.TextOverflow.ELLIPSIS),
                      priority_chip],
                     spacing=8),
@@ -104,7 +105,7 @@ class ReminderPage:
                 return ft.Container(content=pressable(body, on_tap=handler, radius=12), expand=True)
 
             return ft.Column(
-                [txt(task["title"], size=22, weight=BOLD, heading=True),
+                [txt(task["title"], size=20, weight=BOLD, heading=True),
                  ft.Row([chip(task["priority"].upper(), PRIORITY_COLORS.get(task["priority"], YELLOW)),
                          txt(f"{pretty_date(task['deadline'])} - {_days_text(task['days_left'])}",
                              size=13)],

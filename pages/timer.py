@@ -5,6 +5,7 @@ import time
 
 import flet as ft
 
+import fonts  # Lexend Exa (headings) + Space Grotesk (everything else); keep above theme import
 import backend
 from theme import *
 from components.widgets import pressable, show_snack
@@ -26,7 +27,7 @@ class TimerPage:
 
         # clock
         self.mode_label = txt("FOCUS", size=14, weight=BOLD, heading=True)
-        self.digits = [txt("00", size=46, weight=BLACK_W, heading=True) for _ in range(3)]
+        self.digits = [txt("00", size=38, weight=BLACK_W, heading=True) for _ in range(3)]
 
         def digit_box(t):
             return ft.Container(
@@ -34,7 +35,7 @@ class TimerPage:
                 alignment=ft.alignment.center, content=t)
 
         def colon():
-            return txt(":", size=40, weight=BLACK_W, color=RED)
+            return txt(":", size=34, weight=BLACK_W, color=RED)
 
         clock = ft.Container(
             bgcolor=WHITE, border=outline(3), border_radius=26, padding=14, shadow=hard_shadow(4),
@@ -57,9 +58,9 @@ class TimerPage:
             alignment=ft.alignment.center, content=self._label("RESET"))
 
         # steppers
-        self.session_value = txt(f"{self.session_min:02d}", size=40, weight=BLACK_W, heading=True)
-        self.break_value = txt(f"{self.break_min:02d}", size=40, weight=BLACK_W, heading=True)
-        self.goal_value = txt(f"{self.daily_goal:02d}", size=40, weight=BLACK_W, heading=True)
+        self.session_value = txt(f"{self.session_min:02d}", size=32, weight=BLACK_W, heading=True)
+        self.break_value = txt(f"{self.break_min:02d}", size=32, weight=BLACK_W, heading=True)
+        self.goal_value = txt(f"{self.daily_goal:02d}", size=32, weight=BLACK_W, heading=True)
 
         # sessions today
         self.session_text = txt("", size=14, weight=BOLD)
@@ -86,7 +87,7 @@ class TimerPage:
 
     # ------------------------------------------------------------ pieces
     def _label(self, text):
-        return txt(text, size=26, weight=BLACK_W, heading=True)
+        return txt(text, size=24, weight=BLACK_W, heading=True)
 
     def _stepper(self, title, value_text, which):
         def small(sign, delta):
