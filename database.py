@@ -76,3 +76,15 @@ def execute(sql, params=()):
         return cur.lastrowid
     finally:
         conn.close()
+
+
+
+def get_setting(key, default=None):
+    """Read one saved setting. Returns `default` if it was never saved."""
+    rows = query("SELECT value FROM settings WHERE key=?", (key,))
+    return rows[0]["value"] if rows else default
+
+
+def set_setting(key, value):
+    """Save one setting. INSERT OR REPLACE overwrites the old value."""
+    execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", (key, str(value)))
