@@ -6,6 +6,13 @@ from theme import *
 from components.modal import show_modal
 from components.widgets import chip, empty_state, pressable, show_snack
 
+SIDE_PADDING = 20
+SHADOW_GUTTER = 5   # extra room on the right so the hard shadow is not clipped
+CARD_HEIGHT = 82
+CARD_RADIUS = 22
+BAR_WIDTH = 14
+TEXT_PADDING = 14   # same space on the left and right of the card text
+
 
 def _days_text(days):
     if days < 0:
@@ -29,12 +36,17 @@ class ReminderPage:
         self.list_column = ft.Column(spacing=12)
         self.view = ft.Container(
             expand=True,
-            padding=ft.padding.only(left=20, right=20, top=4),
+            # same visible margin on both sides: the right side also holds the shadow
+            padding=ft.padding.only(left=SIDE_PADDING, right=SIDE_PADDING + SHADOW_GUTTER, top=4),
             content=ft.Column(
                 [txt("Deadlines", size=26, weight=BOLD, heading=True),
                  txt("Closest one first.", size=14, weight=W700),
-                 ft.Container(height=2), self.list_column, ft.Container(height=8)],
-                spacing=4, scroll=ft.ScrollMode.AUTO, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+                 ft.Container(height=2),
+                 self.list_column,
+                 ft.Container(height=8)],
+                spacing=4,
+                scroll=ft.ScrollMode.AUTO,
+                horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
         )
         self.load()
 
@@ -52,24 +64,29 @@ class ReminderPage:
     def _card(self, task):
         days = task["days_left"]
         urgent = days <= 2
-        bar = ft.Container(width=14, bgcolor=_urgency_color(days),
-                           border=ft.border.only(right=ft.BorderSide(2, BLACK)))
+        priority_chip = chip(task["priority"].upper(), PRIORITY_COLORS.get(task["priority"], YELLOW))
+
+        bar = ft.Container(
+            width=BAR_WIDTH, bgcolor=_urgency_color(days),
+            border=ft.border.only(right=ft.BorderSide(2, BLACK)))
         body = ft.Column(
             [ft.Row([txt(task["title"], size=17, weight=BOLD, heading=True, expand=True, max_lines=1,
                          overflow=ft.TextOverflow.ELLIPSIS),
-                     chip(task["priority"].upper(), PRIORITY_COLORS.get(task["priority"], YELLOW))],
+                     priority_chip],
                     spacing=8),
              txt(f"{pretty_date(task['deadline'])} - {_days_text(days)}", size=13,
                  weight=BOLD if urgent else W600, color=RED if urgent and days < 0 else INK)],
             spacing=4, alignment=ft.MainAxisAlignment.CENTER)
         card = ft.Container(
-            height=82, bgcolor=WHITE, border=outline(2), border_radius=22,
+            height=CARD_HEIGHT, bgcolor=WHITE, border=outline(2), border_radius=CARD_RADIUS,
             shadow=hard_shadow(3) if urgent else None,
             clip_behavior=ft.ClipBehavior.HARD_EDGE,
-            content=ft.Row([bar, ft.Container(content=body, expand=True,
-                                              padding=ft.padding.only(left=12, right=14))],
-                           spacing=0, vertical_alignment=ft.CrossAxisAlignment.STRETCH))
-        return pressable(card, on_tap=lambda e, t=task: self.show_detail(t), radius=22)
+            content=ft.Row(
+                [bar,
+                 ft.Container(content=body, expand=True,
+                              padding=ft.padding.symmetric(horizontal=TEXT_PADDING))],
+                spacing=0, vertical_alignment=ft.CrossAxisAlignment.STRETCH))
+        return pressable(card, on_tap=lambda e, t=task: self.show_detail(t), radius=CARD_RADIUS)
 
     def show_detail(self, task):
         def build(close):
@@ -80,19 +97,22 @@ class ReminderPage:
                 self.refresh()
 
             def button(label, color, handler):
-                body = ft.Container(height=46, bgcolor=color, border=outline(2), border_radius=12,
-                                    shadow=hard_shadow(2), alignment=ft.alignment.center,
-                                    content=txt(label, size=15, weight=BOLD))
+                body = ft.Container(
+                    height=46, bgcolor=color, border=outline(2), border_radius=12,
+                    shadow=hard_shadow(2), alignment=ft.alignment.center,
+                    content=txt(label, size=15, weight=BOLD))
                 return ft.Container(content=pressable(body, on_tap=handler, radius=12), expand=True)
 
             return ft.Column(
                 [txt(task["title"], size=22, weight=BOLD, heading=True),
                  ft.Row([chip(task["priority"].upper(), PRIORITY_COLORS.get(task["priority"], YELLOW)),
-                         txt(f"{pretty_date(task['deadline'])} - {_days_text(task['days_left'])}", size=13)],
+                         txt(f"{pretty_date(task['deadline'])} - {_days_text(task['days_left'])}",
+                             size=13)],
                         spacing=10),
                  txt(task["description"] or "No description", size=14),
                  ft.Row([button("Close", WHITE, lambda e: close()),
-                         button("Mark done", GREEN, mark_done)], spacing=10)],
+                         button("Mark done", GREEN, mark_done)],
+                        spacing=10)],
                 spacing=12, tight=True)
 
         show_modal(self.page, build)

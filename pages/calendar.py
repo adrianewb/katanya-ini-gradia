@@ -12,6 +12,14 @@ from components.widgets import big_button, empty_state, pressable
 
 BAR_COLORS = [BLUE, YELLOW]
 
+SIDE_PADDING = 20
+SHADOW_GUTTER = 5  # extra room on the right so the hard shadow is not clipped
+SECTION_SPACING = 14
+ARROW_SIZE = 40
+CELL_HEIGHT = 44   # empty cells and day cells share one height so rows stay even
+DAY_SIZE = 40
+DAY_NAMES = ("M", "T", "W", "T", "F", "S", "S")
+
 
 class CalendarPage:
     def __init__(self, page):
@@ -30,12 +38,6 @@ class CalendarPage:
         self.count_text = txt("", size=12, weight=W700)
         self.list_column = ft.Column(spacing=12)
 
-        def arrow(icon, step):
-            return pressable(
-                ft.Container(width=40, height=40, bgcolor=WHITE, border=outline(2), border_radius=12,
-                             alignment=ft.alignment.center, content=ft.Icon(icon, size=22, color=INK)),
-                on_tap=lambda e: self.change_month(step), radius=12)
-
         grid_card = ft.Container(
             bgcolor=WHITE, border=outline(2), border_radius=22, padding=12, shadow=hard_shadow(3),
             content=self.grid_switcher)
@@ -43,21 +45,39 @@ class CalendarPage:
             content=self.count_text, bgcolor=WHITE, border=outline(1.5), border_radius=12,
             padding=ft.padding.symmetric(horizontal=12, vertical=4))
 
+        month_row = ft.Row(
+            [self.month_label,
+             self._arrow(ft.Icons.CHEVRON_LEFT_ROUNDED, -1),
+             self._arrow(ft.Icons.CHEVRON_RIGHT_ROUNDED, 1)],
+            spacing=8)
+        day_row = ft.Row([self.day_label, count_pill], alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
+
         self.view = ft.Container(
             expand=True,
-            padding=ft.padding.only(left=20, right=20, top=4),
+            # same visible margin on both sides: the right side also holds the shadow
+            padding=ft.padding.only(left=SIDE_PADDING, right=SIDE_PADDING + SHADOW_GUTTER, top=4),
             content=ft.Column(
                 [txt("Calendar", size=34, weight=BLACK_W, heading=True),
-                 ft.Row([self.month_label, arrow(ft.Icons.CHEVRON_LEFT_ROUNDED, -1),
-                         arrow(ft.Icons.CHEVRON_RIGHT_ROUNDED, 1)], spacing=8),
+                 month_row,
                  grid_card,
-                 ft.Row([self.day_label, count_pill], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
+                 day_row,
                  self.list_column,
                  big_button("Add schedule", YELLOW, lambda e: self.add_schedule(), icon=ft.Icons.ADD),
                  ft.Container(height=8)],
-                spacing=14, scroll=ft.ScrollMode.AUTO, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+                spacing=SECTION_SPACING,
+                scroll=ft.ScrollMode.AUTO,
+                horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
         )
         self.load()
+
+    # ------------------------------------------------------------ build
+    def _arrow(self, icon, step):
+        return pressable(
+            ft.Container(
+                width=ARROW_SIZE, height=ARROW_SIZE, bgcolor=WHITE, border=outline(2),
+                border_radius=12, alignment=ft.alignment.center,
+                content=ft.Icon(icon, size=22, color=INK)),
+            on_tap=lambda e: self.change_month(step), radius=12)
 
     # ------------------------------------------------------------ data
     def load(self):
@@ -68,12 +88,13 @@ class CalendarPage:
         d = self.selected
         self.day_label.value = pretty_date(d)
         rows = backend.get_schedules_by_date(d.strftime("%Y-%m-%d"))
-        self.count_text.value = "No schedules" if not rows else f"{len(rows)} schedule{'s' if len(rows) > 1 else ''}"
         if rows:
+            self.count_text.value = f"{len(rows)} schedule{'s' if len(rows) > 1 else ''}"
             self.list_column.controls = [
                 schedule_card(s, BAR_COLORS[i % 2], self.edit_schedule, self.toggle_schedule)
                 for i, s in enumerate(rows)]
         else:
+            self.count_text.value = "No schedules"
             self.list_column.controls = [empty_state("Nothing planned for this day.", compact=True)]
 
     def refresh(self):
@@ -82,17 +103,18 @@ class CalendarPage:
 
     def _build_grid(self):
         today = date.today()
-        rows = [ft.Row(
+        header = ft.Row(
             [ft.Container(expand=1, alignment=ft.alignment.center,
                           content=txt(name, size=12, weight=BOLD, color=MUTED))
-             for name in ("M", "T", "W", "T", "F", "S", "S")], spacing=0)]
+             for name in DAY_NAMES],
+            spacing=0)
+        rows = [header]
         for week in pycal.monthcalendar(self.year, self.month):
-            cells = []
-            for day in week:
-                if day == 0:
-                    cells.append(ft.Container(expand=1, height=46))
-                else:
-                    cells.append(self._day_cell(date(self.year, self.month, day), today))
+            cells = [
+                ft.Container(expand=1, height=CELL_HEIGHT) if day == 0
+                else self._day_cell(date(self.year, self.month, day), today)
+                for day in week
+            ]
             rows.append(ft.Row(cells, spacing=0))
         return ft.Container(content=ft.Column(rows, spacing=4))
 
@@ -103,7 +125,7 @@ class CalendarPage:
             width=6, height=6, border_radius=3,
             bgcolor=(YELLOW if is_selected else BLUE) if has_items else ft.Colors.TRANSPARENT)
         inner = ft.Container(
-            width=40, height=44, border_radius=12, alignment=ft.alignment.center,
+            width=DAY_SIZE, height=CELL_HEIGHT, border_radius=12, alignment=ft.alignment.center,
             bgcolor=BLUE if is_selected else None,
             border=outline(2) if (is_selected or d == today) else None,
             content=ft.Column(
@@ -132,8 +154,9 @@ class CalendarPage:
         self.refresh()
 
     def add_schedule(self):
-        open_schedule_form(self.page, None, default_date=self.selected.strftime("%Y-%m-%d"),
-                           on_saved=self.refresh)
+        open_schedule_form(
+            self.page, None, default_date=self.selected.strftime("%Y-%m-%d"),
+            on_saved=self.refresh)
 
     def edit_schedule(self, schedule):
         open_schedule_form(self.page, schedule, on_saved=self.refresh)
