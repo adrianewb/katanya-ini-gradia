@@ -7,7 +7,7 @@ import flet as ft
 import fonts  # Lexend Exa (headings) + Space Grotesk (everything else); keep above theme import
 import backend
 from theme import *
-from components.forms import open_schedule_form
+import components.forms
 from components.schedule_card import schedule_card
 from components.widgets import big_button, empty_state, pressable
 
@@ -155,12 +155,12 @@ class CalendarPage:
         self.refresh()
 
     def add_schedule(self):
-        open_schedule_form(
+        components.forms.open_schedule_form(
             self.page, None, default_date=self.selected.strftime("%Y-%m-%d"),
             on_saved=self.refresh)
 
     def edit_schedule(self, schedule):
-        open_schedule_form(self.page, schedule, on_saved=self.refresh)
+        components.forms.open_schedule_form(self.page, schedule, on_saved=self.refresh)
 
     def toggle_schedule(self, schedule_id, done):
         backend.set_schedule_done(schedule_id, done)
