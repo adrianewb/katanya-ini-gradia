@@ -167,3 +167,46 @@ def get_focus_sessions_today():
         "SELECT COUNT(*) AS n FROM focus_sessions WHERE day=?", (_iso(date.today()),)
     )
     return rows[0]["n"]
+
+
+
+# -------------------------------------------------------- timer settings
+# name: (default, minimum, maximum). The limits match the timer page steppers.
+TIMER_SETTINGS = {
+    "session_minutes": (25, 5, 120),
+    "break_minutes": (5, 1, 30),
+    "daily_goal": (4, 1, 10),       # sessions per day; the user can add or remove
+}
+
+
+def _keep_in_range(name, value):
+    _default, low, high = TIMER_SETTINGS[name]
+    return max(low, min(high, value))
+
+
+def get_timer_settings():
+    """Saved session length, break length and daily goal.
+    Anything never saved (or damaged) falls back to its default."""
+    result = {}
+    for name, (default, _low, _high) in TIMER_SETTINGS.items():
+        try:
+            value = int(database.get_setting(name, default))
+        except (TypeError, ValueError):
+            value = default
+        result[name] = _keep_in_range(name, value)
+    return result
+
+
+def set_timer_setting(name, value):
+    """Save one timer setting (it is kept after the app closes).
+    name: 'session_minutes', 'break_minutes' or 'daily_goal'.
+    Returns the value that was really saved (kept inside the allowed range)."""
+    if name not in TIMER_SETTINGS:
+        raise ValueError(f"Unknown timer setting: {name}")
+    try:
+        value = int(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"{name} must be a whole number")
+    value = _keep_in_range(name, value)
+    database.set_setting(name, value)
+    return value
