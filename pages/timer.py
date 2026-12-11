@@ -9,8 +9,6 @@ import backend
 from theme import *
 from components.widgets import pressable, show_snack
 
-DAILY_GOAL = 4
-
 
 class TimerPage:
     def __init__(self, page):
@@ -64,7 +62,8 @@ class TimerPage:
 
         # sessions today
         self.session_text = txt("", size=14, weight=BOLD)
-        self.pills = ft.Row(spacing=8)
+        self.pills = ft.Row(spacing=8, run_spacing=8, wrap=True)    # wraps when the goal is big
+
 
         self.view = ft.Container(
             expand=True,
@@ -121,15 +120,16 @@ class TimerPage:
         return (self.session_min if self.mode == "focus" else self.break_min) * 60
 
     def _update_sessions(self):
-        shown = min(self.done_today + 1, DAILY_GOAL)
-        if self.done_today >= DAILY_GOAL:
-            self.session_text.value = f"Daily goal reached: {DAILY_GOAL} of {DAILY_GOAL} sessions"
-        else:
-            self.session_text.value = f"Session {shown} of {DAILY_GOAL} today"
-        self.pills.controls = [
-            ft.Container(width=42, height=22, border=outline(1.5), border_radius=7,
-                         bgcolor=GREEN if i < self.done_today else WHITE)
-            for i in range(DAILY_GOAL)]
+            goal = self.daily_goal
+            shown = min(self.done_today + 1, goal)
+            if self.done_today >= goal:
+                self.session_text.value = f"Daily goal reached: {goal} of {goal} sessions"
+            else:
+                self.session_text.value = f"Session {shown} of {goal} today"
+            self.pills.controls = [
+                ft.Container(width=42, height=22, border=outline(1.5), border_radius=7,
+                             bgcolor=GREEN if i < self.done_today else WHITE)
+                for i in range(goal)]
 
     def load(self):
         self.done_today = backend.get_focus_sessions_today()
