@@ -11,6 +11,7 @@ from pages.graph import GraphPage
 from pages.home import HomePage
 from pages.reminder import ReminderPage
 from pages.timer import TimerPage
+from fonts import FONTS 
 
 
 def main(page: ft.Page):
