@@ -15,8 +15,10 @@ DAILY_GOAL = 4
 class TimerPage:
     def __init__(self, page):
         self.page = page
-        self.session_min = 25
-        self.break_min = 5
+        saved = backend.get_timer_settings()     # values saved the last time the app was used
+        self.session_min = saved["session_minutes"]
+        self.break_min = saved["break_minutes"]
+        self.daily_goal = saved["daily_goal"]
         self.mode = "focus"                # "focus" or "break"
         self.remaining = self.session_min * 60
         self.running = False
