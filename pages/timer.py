@@ -26,7 +26,7 @@ class TimerPage:
         self.done_today = 0
 
         # clock
-        self.mode_label = txt("FOCUS", size=14, weight=BOLD, heading=True)
+        self.mode_label = txt("FOCUS", size=16, weight=BLACK_W, heading=True)
         self.digits = [txt("00", size=38, weight=BLACK_W, heading=True) for _ in range(3)]
 
         def digit_box(t):
@@ -35,14 +35,18 @@ class TimerPage:
                 alignment=ft.alignment.center, content=t)
 
         def colon():
-            return txt(":", size=34, weight=BLACK_W, color=RED)
+            # fixed width so the three digit boxes always stay the same size
+            return ft.Container(
+                width=14, alignment=ft.alignment.center,
+                content=txt(":", size=34, weight=BLACK_W, color=RED))
 
         clock = ft.Container(
-            bgcolor=WHITE, border=outline(3), border_radius=26, padding=14, shadow=hard_shadow(4),
+            bgcolor=WHITE, border=outline(2), border_radius=26, padding=12, shadow=hard_shadow(4),
             content=ft.Column(
-                [ft.Row([self.mode_label], alignment=ft.MainAxisAlignment.CENTER),
+                [ft.Row([ft.Container(content=self.mode_label, padding=ft.padding.only(left=4, bottom=2))],
+                        alignment=ft.MainAxisAlignment.START),
                  ft.Row([digit_box(self.digits[0]), colon(), digit_box(self.digits[1]), colon(),
-                         digit_box(self.digits[2])], spacing=8,
+                         digit_box(self.digits[2])], spacing=6,
                         vertical_alignment=ft.CrossAxisAlignment.CENTER)],
                 spacing=8))
 
@@ -66,9 +70,12 @@ class TimerPage:
         self.session_text = txt("", size=14, weight=BOLD)
         self.pills = ft.Row(spacing=8, run_spacing=8, wrap=True)    # wraps when the goal is big
 
-        self.view = ft.Container(
-            expand=True,
-            padding=ft.padding.only(left=20, right=20, top=4),
+        # The padding lives INSIDE the scrolling column (not outside it) so that:
+        #  - the "Timer" title gets breathing room at the top,
+        #  - the hard shadows on the right edge are not clipped by the scroll area,
+        #  - the last card can be scrolled up above the floating navbar (bottom=110).
+        content = ft.Container(
+            padding=ft.padding.only(right=6, top=12, bottom=110),
             content=ft.Column(
                 [txt("Timer", size=34, weight=BLACK_W, heading=True),
                  clock,
@@ -80,7 +87,13 @@ class TimerPage:
                  ft.Container(
                      bgcolor=WHITE, border=outline(2), border_radius=18, padding=14, shadow=hard_shadow(3),
                      content=ft.Column([self.session_text, self.pills], spacing=8))],
-                spacing=12, scroll=ft.ScrollMode.AUTO, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+                spacing=12, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+        )
+
+        self.view = ft.Container(
+            expand=True,
+            padding=ft.padding.only(left=20, right=14, top=4),
+            content=ft.Column([content], scroll=ft.ScrollMode.AUTO, expand=True),
         )
         self._show(self.remaining)
         self.load()
