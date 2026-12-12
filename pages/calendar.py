@@ -15,6 +15,7 @@ BAR_COLORS = [BLUE, YELLOW]
 
 SIDE_PADDING = 20
 SHADOW_GUTTER = 5  # extra room on the right so the hard shadow is not clipped
+BOTTOM_SPACE = 110  # room so the last item can scroll above the floating navbar
 SECTION_SPACING = 14
 ARROW_SIZE = 40
 CELL_HEIGHT = 44   # empty cells and day cells share one height so rows stay even
@@ -50,24 +51,33 @@ class CalendarPage:
             [self.month_label,
              self._arrow(ft.Icons.CHEVRON_LEFT_ROUNDED, -1),
              self._arrow(ft.Icons.CHEVRON_RIGHT_ROUNDED, 1)],
-            spacing=8)
-        day_row = ft.Row([self.day_label, count_pill], alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
+            spacing=8, vertical_alignment=ft.CrossAxisAlignment.CENTER)
+        day_row = ft.Row([self.day_label, count_pill],
+                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                         vertical_alignment=ft.CrossAxisAlignment.CENTER)
 
-        self.view = ft.Container(
-            expand=True,
-            # same visible margin on both sides: the right side also holds the shadow
-            padding=ft.padding.only(left=SIDE_PADDING, right=SIDE_PADDING + SHADOW_GUTTER, top=4),
+        # The shadow gutter and the bottom space live INSIDE the scrolling column:
+        # the scroll area clips anything outside it, so padding placed outside would
+        # cut the hard shadows on the right and hide the last button behind the navbar.
+        content = ft.Container(
+            padding=ft.padding.only(right=SHADOW_GUTTER, bottom=BOTTOM_SPACE),
             content=ft.Column(
                 [txt("Calendar", size=34, weight=BLACK_W, heading=True),
                  month_row,
                  grid_card,
                  day_row,
                  self.list_column,
-                 big_button("Add schedule", YELLOW, lambda e: self.add_schedule(), icon=ft.Icons.ADD),
-                 ft.Container(height=8)],
+                 big_button("Add schedule", YELLOW, lambda e: self.add_schedule(), icon=ft.Icons.ADD)],
                 spacing=SECTION_SPACING,
-                scroll=ft.ScrollMode.AUTO,
                 horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+        )
+
+        self.view = ft.Container(
+            expand=True,
+            # equal visible margins: the right side loses SHADOW_GUTTER here because
+            # the inner container adds it back for the shadow
+            padding=ft.padding.only(left=SIDE_PADDING, right=SIDE_PADDING - SHADOW_GUTTER, top=4),
+            content=ft.Column([content], scroll=ft.ScrollMode.AUTO, expand=True),
         )
         self.load()
 

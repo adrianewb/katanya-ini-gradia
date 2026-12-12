@@ -4,8 +4,7 @@ import flet as ft
 import backend
 import theme
 from theme import *
-from components.navbar import NavBar, ITEMS
-from components.widgets import pressable
+from components.navbar import NavBar
 from pages.calendar import CalendarPage
 from pages.graph import GraphPage
 from pages.home import HomePage
@@ -51,24 +50,10 @@ def main(page: ft.Page):
 
     nav = NavBar(on_select=go)
 
-    def open_menu(e):
-        def on_change(ev):
-            page.close(drawer)
-            go(ev.control.selected_index)
-
-        drawer = ft.NavigationDrawer(
-            selected_index=nav.index,
-            on_change=on_change,
-            controls=[ft.Container(height=16)] + [
-                ft.NavigationDrawerDestination(label=label, icon=icon) for label, icon in ITEMS],
-        )
-        page.open(drawer)
-
     header = ft.Container(
         padding=ft.padding.only(left=20, right=20, top=10, bottom=6),
         content=ft.Row(
-            [pressable(ft.Icon(ft.Icons.MENU_ROUNDED, size=32, color=INK), on_tap=open_menu, radius=10),
-             txt("Gradia", size=36, weight=BLACK_W, heading=True,
+            [txt("Gradia", size=36, weight=BLACK_W, heading=True,
                  style=ft.TextStyle(letter_spacing=3))],
             spacing=18, vertical_alignment=ft.CrossAxisAlignment.CENTER),
     )

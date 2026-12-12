@@ -7,6 +7,7 @@ from components.widgets import empty_state
 
 SIDE_PADDING = 20
 SHADOW_GUTTER = 5  # extra room on the right so hard shadows are not clipped
+BOTTOM_SPACE = 110  # room so the last card can scroll above the floating navbar
 CARD_RADIUS = 24
 CARD_PADDING = 16
 DONUT_HEIGHT = 190
@@ -71,16 +72,23 @@ class GraphPage:
              _stat_tile(self.pending_num, "Pending")],
             spacing=CARD_PADDING)
 
+        # The shadow gutter and the bottom space live INSIDE the scrolling column:
+        # the scroll area clips anything outside it, so padding placed outside would
+        # cut the hard shadows on the right and hide the last card behind the navbar.
+        content = ft.Container(
+            padding=ft.padding.only(right=SHADOW_GUTTER, bottom=BOTTOM_SPACE),
+            content=ft.Column(
+                [self.headline, self.subline, self.donut_card, stat_row, self.bar_card],
+                spacing=SECTION_SPACING,
+                horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+        )
+
         self.view = ft.Container(
             expand=True,
-            # same visible margin on both sides: the right side also holds the shadow
-            padding=ft.padding.only(left=SIDE_PADDING, right=SIDE_PADDING + SHADOW_GUTTER, top=4),
-            content=ft.Column(
-                [self.headline, self.subline, self.donut_card, stat_row, self.bar_card,
-                 ft.Container(height=8)],
-                spacing=SECTION_SPACING,
-                scroll=ft.ScrollMode.AUTO,
-                horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+            # equal visible margins: the right side loses SHADOW_GUTTER here because
+            # the inner container adds it back for the shadow
+            padding=ft.padding.only(left=SIDE_PADDING, right=SIDE_PADDING - SHADOW_GUTTER, top=4),
+            content=ft.Column([content], scroll=ft.ScrollMode.AUTO, expand=True),
         )
         self.load()
 
@@ -143,11 +151,11 @@ class GraphPage:
         else:
             self.today_label.value = "Today: no schedules"
 
-        title_row = ft.Row(
-            [ft.Container(expand=True,
-                          content=txt("Daily schedules / week", size=16, weight=BOLD, heading=True)),
+        # title and "Today" label stacked, so the title never wraps onto two lines
+        title_row = ft.Column(
+            [txt("Daily schedules / week", size=16, weight=BOLD, heading=True),
              self.today_label],
-            vertical_alignment=ft.CrossAxisAlignment.CENTER)
+            spacing=4, horizontal_alignment=ft.CrossAxisAlignment.START)
 
         if data["week_schedule_total"] == 0:
             body = empty_state("No schedules this week.", compact=True)
@@ -187,4 +195,3 @@ class GraphPage:
                 labels_size=24),
             horizontal_grid_lines=ft.ChartGridLines(color=GRAY, width=1, dash_pattern=[3, 3]),
             min_y=0, max_y=max_y, interactive=True, height=BAR_CHART_HEIGHT)
-

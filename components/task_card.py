@@ -64,8 +64,8 @@ def task_row(task, accordion, on_toggle, on_edit, on_delete):
     card = ft.Container(
         content=ft.Column([head, details], spacing=0, tight=True),
         bgcolor=WHITE,
-        border_radius=10,
-        padding=ft.padding.symmetric(horizontal=10, vertical=9),
+        border_radius=8,
+        padding=ft.padding.symmetric(horizontal=10, vertical=6),
         animate_size=ft.Animation(250, ft.AnimationCurve.EASE_OUT),
         clip_behavior=ft.ClipBehavior.HARD_EDGE,
     )
