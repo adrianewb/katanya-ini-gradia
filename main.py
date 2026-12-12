@@ -1,4 +1,6 @@
 """Gradia entry point: window setup, header, page switching, bottom navigation."""
+import fonts  # WAJIB paling atas: mem-patch theme.txt sebelum modul lain meng-import-nya
+
 import flet as ft
 
 import backend
@@ -18,8 +20,10 @@ def main(page: ft.Page):
     page.bgcolor = BG
     page.padding = 0
     page.theme_mode = ft.ThemeMode.LIGHT
-    body_font = theme.setup_fonts(page)
-    page.theme = ft.Theme(color_scheme_seed=BLUE, font_family=body_font)
+
+    # daftarkan Lexend Exa + Space Grotesk (menggantikan theme.setup_fonts)
+    fonts.setup(page)
+    page.theme = ft.Theme(color_scheme_seed=BLUE, font_family=fonts.BODY_FONT)
 
     # phone-sized window when running on desktop (ignored on Android)
     page.window.width = 390
@@ -28,6 +32,8 @@ def main(page: ft.Page):
     backend.init_app()
 
     pages = [HomePage(page), CalendarPage(page), GraphPage(page), TimerPage(page), ReminderPage(page)]
+    for p in pages:
+        fonts.apply_fonts(p.view)  # sapu teks yang tidak lewat txt() atau masih "Gradia"
 
     # page transition: 300 ms fade between pages
     switcher = ft.AnimatedSwitcher(
@@ -42,12 +48,14 @@ def main(page: ft.Page):
     def go(index):
         if index == nav.index:
             return
-        pages[index].load()          # always show fresh data
+        pages[index].load()                  # always show fresh data
+        fonts.apply_fonts(pages[index].view)  # load() bisa membuat ulang teks
         switcher.content = pages[index].view
-        nav.set_index(index)         # slides the blue indicator
+        nav.set_index(index)                 # slides the blue indicator
         page.update()
 
     nav = NavBar(on_select=go)
+    fonts.apply_fonts(nav.view)
 
     def open_menu(e):
         def on_change(ev):
@@ -63,11 +71,11 @@ def main(page: ft.Page):
         page.open(drawer)
 
     header = ft.Container(
-        padding=ft.padding.only(left=20, right=20, top=10, bottom=6),
+        padding=ft.padding.only(left=20, right=20, top=12, bottom=8),
         content=ft.Row(
             [pressable(ft.Icon(ft.Icons.MENU_ROUNDED, size=32, color=INK), on_tap=open_menu, radius=10),
              txt("Gradia", size=36, weight=BLACK_W, heading=True,
-                 style=ft.TextStyle(letter_spacing=3))],
+                 style=ft.TextStyle(letter_spacing=3, font_family=fonts.HEADING_FONT))],
             spacing=18, vertical_alignment=ft.CrossAxisAlignment.CENTER),
     )
 

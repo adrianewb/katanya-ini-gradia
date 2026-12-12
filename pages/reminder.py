@@ -8,9 +8,13 @@ from components.modal import show_modal
 from components.widgets import chip, empty_state, pressable, show_snack
 
 SIDE_PADDING = 20
-SHADOW_GUTTER = 5   # extra room on the right so the hard shadow is not clipped
+SHADOW_OFFSET = 3             # size of the hard shadow on an urgent card
+SHADOW_GUTTER = SHADOW_OFFSET # room on the right INSIDE the scrolling list, so the shadow is not clipped
+BOTTOM_SPACE = 20             # same space at the bottom as on the left and right sides
 CARD_HEIGHT = 82
 CARD_RADIUS = 22
+BORDER_WIDTH = 2
+INNER_RADIUS = CARD_RADIUS - BORDER_WIDTH   # radius of what sits inside the outline (the colour bar)
 BAR_WIDTH = 14
 TEXT_PADDING = 14   # same space on the left and right of the card text
 
@@ -34,17 +38,18 @@ def _urgency_color(days):
 class ReminderPage:
     def __init__(self, page):
         self.page = page
-        self.list_column = ft.Column(spacing=12)
+        self.list_column = ft.Column(spacing=12, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
         self.view = ft.Container(
             expand=True,
-            # same visible margin on both sides: the right side also holds the shadow
-            padding=ft.padding.only(left=SIDE_PADDING, right=SIDE_PADDING + SHADOW_GUTTER, top=4),
+            # equal margins on both sides; the shadow room is added inside the list below
+            padding=ft.padding.only(left=SIDE_PADDING, right=SIDE_PADDING, top=4),
             content=ft.Column(
                 [txt("Deadlines", size=26, weight=BOLD, heading=True),
                  txt("Closest one first.", size=14, weight=W700),
                  ft.Container(height=2),
-                 self.list_column,
-                 ft.Container(height=8)],
+                 ft.Container(content=self.list_column,
+                              padding=ft.padding.only(right=SHADOW_GUTTER)),
+                 ft.Container(height=BOTTOM_SPACE)],
                 spacing=4,
                 scroll=ft.ScrollMode.AUTO,
                 horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
@@ -69,19 +74,21 @@ class ReminderPage:
 
         bar = ft.Container(
             width=BAR_WIDTH, bgcolor=_urgency_color(days),
-            border=ft.border.only(right=ft.BorderSide(2, BLACK)))
+            border=ft.border.only(right=ft.BorderSide(BORDER_WIDTH, BLACK)),
+            # round the bar's outer corners to fit inside the card outline
+            border_radius=ft.border_radius.only(top_left=INNER_RADIUS, bottom_left=INNER_RADIUS))
         body = ft.Column(
             [ft.Row([txt(task["title"], size=16, weight=BOLD, heading=True, expand=True, max_lines=1,
                          overflow=ft.TextOverflow.ELLIPSIS),
                      priority_chip],
-                    spacing=8),
+                    spacing=8, vertical_alignment=ft.CrossAxisAlignment.CENTER),
              txt(f"{pretty_date(task['deadline'])} - {_days_text(days)}", size=13,
                  weight=BOLD if urgent else W600, color=RED if urgent and days < 0 else INK)],
             spacing=4, alignment=ft.MainAxisAlignment.CENTER)
         card = ft.Container(
-            height=CARD_HEIGHT, bgcolor=WHITE, border=outline(2), border_radius=CARD_RADIUS,
-            shadow=hard_shadow(3) if urgent else None,
-            clip_behavior=ft.ClipBehavior.HARD_EDGE,
+            height=CARD_HEIGHT, bgcolor=WHITE, border=outline(BORDER_WIDTH), border_radius=CARD_RADIUS,
+            shadow=hard_shadow(SHADOW_OFFSET) if urgent else None,
+            clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
             content=ft.Row(
                 [bar,
                  ft.Container(content=body, expand=True,
@@ -108,12 +115,15 @@ class ReminderPage:
                 [txt(task["title"], size=20, weight=BOLD, heading=True),
                  ft.Row([chip(task["priority"].upper(), PRIORITY_COLORS.get(task["priority"], YELLOW)),
                          txt(f"{pretty_date(task['deadline'])} - {_days_text(task['days_left'])}",
-                             size=13)],
-                        spacing=10),
+                             size=13, expand=True)],   # expand: long text wraps instead of being cut off
+                        spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER),
                  txt(task["description"] or "No description", size=14),
-                 ft.Row([button("Close", WHITE, lambda e: close()),
-                         button("Mark done", GREEN, mark_done)],
-                        spacing=10)],
+                 # the 2 px gutter keeps the right button's shadow inside the modal
+                 ft.Container(
+                     padding=ft.padding.only(right=2, bottom=2),
+                     content=ft.Row([button("Close", WHITE, lambda e: close()),
+                                     button("Mark done", GREEN, mark_done)],
+                                    spacing=10))],
                 spacing=12, tight=True)
 
         show_modal(self.page, build)
