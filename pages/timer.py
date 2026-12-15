@@ -10,6 +10,7 @@ import backend
 from theme import *
 from components.widgets import pressable, show_snack
 
+_alarm = None
 
 class TimerPage:
     def __init__(self, page):
@@ -24,6 +25,7 @@ class TimerPage:
         self.token = 0                     # changes on every start/pause so old threads stop
         self.end_at = 0.0
         self.done_today = 0
+
 
         # clock
         self.mode_label = txt("FOCUS", size=16, weight=BLACK_W, heading=True)
@@ -97,6 +99,30 @@ class TimerPage:
         )
         self._show(self.remaining)
         self.load()
+
+        self._show(self.remaining)
+        self.load()
+        self._setup_alarm()   
+
+# ------------------------------------------------------------ alarm
+    def _setup_alarm(self):
+        """Create the alarm sound once and add it to the page overlay."""
+        global _alarm
+        if _alarm is None:
+            try:
+                _alarm = ft.Audio(src="alarm.mp3", autoplay=False)
+                self.page.overlay.append(_alarm)
+                self.page.update()
+            except Exception as ex:
+                print("Alarm setup error:", ex)
+
+    def play_alarm(self):
+        if _alarm is not None:
+            try:
+                _alarm.play()
+            except Exception as ex:
+                print("Alarm play error:", ex)
+
 
     # ------------------------------------------------------------ pieces
     def _label(self, text):
@@ -247,4 +273,8 @@ class TimerPage:
         self._show(self.remaining)
         self._update_sessions()
         self.page.update()
+        show_snack(self.page, message)
+        self._update_sessions()
+        self.page.update()
+        self.play_alarm()                  
         show_snack(self.page, message)
